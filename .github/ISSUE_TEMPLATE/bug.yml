@@ -1,0 +1,51 @@
+name: Bug report
+description: Something did not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not upload personal photos, EXIF dumps, file paths or keys.** Describe the file's structure or attach a synthetic file instead.
+        Security problems go through the Security tab, not here.
+  - type: input
+    id: version
+    attributes:
+      label: metastrip version or commit
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and Node.js version
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: File format
+      options: [JPEG, PNG, WebP, Other]
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Error or skip code
+      description: For example ORIENTATION_DEPENDENT
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce with a synthetic file
+    validations:
+      required: true
