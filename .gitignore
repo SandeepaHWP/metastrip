@@ -1,0 +1,43 @@
+# Dependencies and build output
+node_modules/
+dist/
+release/
+coverage/
+*.tsbuildinfo
+
+# Private photos and local samples — never commit real images
+Sample Images/
+samples/
+*.arw
+*.ARW
+*.heic
+*.HEIC
+
+# Local planning notes — not published
+Plan/
+
+# Generated outputs and test artifacts
+smoke-out*/
+copies/
+results/
+out/
+tests/fixtures/generated/
+test-results/
+*.log
+*.dump
+diagnostics/
+
+# Secrets and key material
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
