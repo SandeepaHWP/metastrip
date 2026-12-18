@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a new capability
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy impact
+      description: Could this change what metadata survives, or expose file contents or paths?
+    validations:
+      required: true
+  - type: textarea
+    id: invariant
+    attributes:
+      label: What must stay true
+      description: For example, "image bytes are unchanged" or "the original is never modified"
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How we would test it
