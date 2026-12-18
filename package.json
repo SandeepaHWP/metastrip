@@ -1,0 +1,43 @@
+{
+  "name": "metastrip",
+  "version": "0.1.0",
+  "description": "Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.",
+  "main": "dist/desktop/main.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tests/tsconfig.json",
+    "build": "node -e \"require(\\\"fs\\\").rmSync(\\\"dist\\\",{recursive:true,force:true})\" && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts --passWithNoTests",
+    "cli": "node dist/cli/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SandeepaHWP/metastrip.git"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SandeepaHWP/metastrip/issues"
+  },
+  "homepage": "https://github.com/SandeepaHWP/metastrip#readme",
+  "bin": {
+    "metastrip": "dist/cli/index.js"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "private": true,
+  "dependencies": {
+    "commander": "15.1.0",
+    "saxes": "6.0.0",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "fast-check": "5.0.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
