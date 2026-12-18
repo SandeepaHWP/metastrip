@@ -1,0 +1,84 @@
+# metastrip
+
+Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.
+
+metastrip keeps your original, verifies each copy and explains when a photo depends on metadata for its appearance.
+
+> **Status: early development.** The project skeleton exists, but the commands below are not implemented yet. Do not rely on metastrip to protect your privacy until a release says the relevant format is supported and verified.
+
+## Why
+
+Photos carry more than pixels. A camera or phone file can include your GPS location, device model, exact capture time and time zone. Editors add the original filename, edit history and software names. Some tools add signed Content Credentials (C2PA). Most of this travels with the file when you share it.
+
+Many "metadata removers" decode the image and save it again. That re-compresses it and quietly changes the pixels. metastrip takes a different approach: it removes the metadata blocks and copies the image data byte for byte.
+
+## How it works
+
+1. **Read** the file structure: JPEG segments, PNG chunks or WebP RIFF chunks.
+2. **Classify** every block as image data, display information (such as a colour profile) or metadata.
+3. **Decide** whether the file can be cleaned safely. If a photo relies on metadata to look right, such as a rotation tag, metastrip skips it and explains why.
+4. **Write** a new copy without the metadata blocks, to a separate output folder.
+5. **Verify** the copy: the structure is valid, no metadata remains, the image bytes are identical and both files decode to exactly the same pixels.
+6. **Publish** the copy only if every check passes. Your original is never modified.
+
+## Planned support
+
+| Format | Removes | Keeps | Skips (v1) |
+|---|---|---|---|
+| PNG | eXIf, tEXt, zTXt, iTXt, tIME, caBX (C2PA) | Image data, transparency, colour profile, density | Animated PNG, unknown private chunks |
+| JPEG | EXIF and XMP (APP1), IPTC (APP13), C2PA (APP11), comments | Image data, tables, colour profile, Adobe colour flag | Rotated photos, multi-picture and HDR gain maps, CMYK |
+| WebP | EXIF, XMP, C2PA | Image data, alpha, colour profile | Animated WebP, unknown chunks |
+
+PNG comes first, then JPEG and WebP, then a desktop app.
+
+## Planned usage
+
+```sh
+metastrip inspect ./photos --recursive
+metastrip clean ./photos --out ./copies --recursive --dry-run
+metastrip clean ./photos --out ./copies --recursive
+metastrip verify ./photos/beach.jpg ./copies/beach.clean.jpg
+```
+
+- `inspect` lists the format, size and metadata families found. It never prints metadata values.
+- `clean` writes `name.clean.ext` copies into the output folder and refuses to overwrite existing files.
+- `verify` checks a copy against its original.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every file succeeded |
+| 1 | At least one file was skipped or failed |
+| 2 | Invalid usage or nothing to process |
+| 130 | Interrupted |
+
+## What metastrip does not do
+
+- **It does not change pixels.** Anything visible in the picture, such as faces, signs or screens, stays in the picture.
+- **It does not remove invisible watermarks.** Some AI image tools embed a watermark in the pixels themselves. Removing the C2PA label does not remove that watermark.
+- **It does not reach copies elsewhere.** Files you already shared, cloud backups, sidecar files and online records are out of its reach.
+- **It keeps the colour profile.** Colour profiles are needed for correct colours, and they can contain descriptive text. metastrip reports when it keeps one.
+
+Removing C2PA Content Credentials removes the signed record of where the image came from. Keep your original if you might need that record, and check the terms of the tool that produced the image.
+
+## Privacy
+
+metastrip runs entirely on your computer. It makes no network requests, sends no telemetry or crash reports and does not check for updates. Logs stay in memory and never include file names, paths or metadata values.
+
+## Development
+
+You need Node.js 24 LTS.
+
+```sh
+nvm use        # reads .nvmrc
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm run cli -- --help
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report security issues as described in [SECURITY.md](SECURITY.md), not in public issues.
+
+## License
+
+A license has not been chosen yet. Until one is added, all rights are reserved.
