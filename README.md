@@ -4,7 +4,7 @@ Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-
 
 metastrip keeps your original, verifies each copy and explains when a photo depends on metadata for its appearance.
 
-> **Status: early development.** The project skeleton exists, but the commands below are not implemented yet. Do not rely on metastrip to protect your privacy until a release says the relevant format is supported and verified.
+> **Status: early development.** PNG cleaning works for 8-bit RGB and RGBA images without interlacing. JPEG and WebP are not supported yet, and there is no release. Do not rely on metastrip to protect your privacy until a release says the relevant format is supported and verified.
 
 ## Why
 
@@ -29,9 +29,9 @@ Many "metadata removers" decode the image and save it again. That re-compresses 
 | JPEG | EXIF and XMP (APP1), IPTC (APP13), C2PA (APP11), comments | Image data, tables, colour profile, Adobe colour flag | Rotated photos, multi-picture and HDR gain maps, CMYK |
 | WebP | EXIF, XMP, C2PA | Image data, alpha, colour profile | Animated WebP, unknown chunks |
 
-PNG comes first, then JPEG and WebP, then a desktop app.
+PNG works now. JPEG and WebP come next, then a desktop app.
 
-## Planned usage
+## Usage
 
 ```sh
 metastrip inspect ./photos --recursive
