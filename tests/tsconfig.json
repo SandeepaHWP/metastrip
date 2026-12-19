@@ -2,8 +2,9 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "rootDir": "..",
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["../src", "."],
+  "include": ["../src", ".", "../scripts"],
   "exclude": ["../src/desktop/renderer", "fixtures"]
 }
