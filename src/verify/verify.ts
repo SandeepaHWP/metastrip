@@ -1,6 +1,6 @@
 import { fail } from '../core/errors'
 import type { Limits } from '../core/types'
-import { decodeRaw, sameDecode, type Decoded } from './decode'
+import { decodeSummary, sameSummary, type DecodeSummary } from './isolated'
 import { auditCleanJpeg, expectedCleanJpeg } from './jpeg-audit'
 import { auditCleanPng, expectedCleanPng } from './png-audit'
 import { auditCleanWebp, expectedCleanWebp } from './webp-audit'
@@ -26,13 +26,14 @@ export async function verifyCopy(format: string, original: Buffer, copy: Buffer,
     throw fail('VERIFY_FAILED')
   }
 
-  let before: Decoded
-  let after: Decoded
+  // Decoding happens in a separate, time-limited process (see isolated.ts).
+  let before: DecodeSummary
+  let after: DecodeSummary
   try {
-    before = await decodeRaw(original, limits)
-    after = await decodeRaw(copy, limits)
+    before = await decodeSummary(original, limits)
+    after = await decodeSummary(copy, limits)
   } catch {
     throw fail('DECODE_FAILED')
   }
-  if (!sameDecode(before, after)) throw fail('VERIFY_FAILED')
+  if (!sameSummary(before, after)) throw fail('VERIFY_FAILED')
 }
