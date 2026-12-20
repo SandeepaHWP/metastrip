@@ -15,12 +15,13 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,7 +31,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ matrix.node }}
           cache: npm
 
       - name: Install
@@ -47,6 +48,16 @@ jobs:
 
       - name: Smoke test the CLI
         run: npm run smoke
+
+      - name: Install ExifTool
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
+
+      - name: Integration tests (ExifTool)
+        if: runner.os == 'Linux'
+        env:
+          REQUIRE_EXIFTOOL: '1'
+        run: npm run test:integration
 
       - name: Package contents
         run: npm pack --dry-run
