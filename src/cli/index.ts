@@ -1,6 +1,11 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { Command, CommanderError } from 'commander'
 import { EXIT_INTERRUPTED, EXIT_USAGE, runClean, runInspect, runVerify, UsageError } from './commands'
+
+/** Version from the package.json shipped next to dist/. */
+const version = (JSON.parse(readFileSync(join(__dirname, '..', '..', 'package.json'), 'utf8')) as { version: string }).version
 
 const controller = new AbortController()
 process.on('SIGINT', () => {
@@ -17,9 +22,9 @@ const finish = (code: number): void => {
 const program = new Command()
   .name('metastrip')
   .description(
-    'Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.',
+    'Strip EXIF, XMP, IPTC and C2PA from JPEG and PNG files offline without re-encoding the image data.',
   )
-  .version('0.1.0')
+  .version(version)
   .exitOverride()
 
 program
