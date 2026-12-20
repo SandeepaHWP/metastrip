@@ -66,9 +66,26 @@ function describeSuperbox(data: Buffer, box: Box, maxBoxes: number): Description
   return first ? readDescription(data, first) : null
 }
 
+/**
+ * True if the data starts with a JUMBF superbox whose description declares a
+ * C2PA manifest store. Used to tell C2PA apart from other JUMBF uses
+ * (such as JPEG XT) before validating it.
+ */
+export function looksLikeC2paStore(data: Buffer): boolean {
+  if (data.length < 16) return false
+  const header = data.readUInt32BE(0) === 1 ? 16 : 8
+  if (data.toString('latin1', 4, 8) !== 'jumb') return false
+  const desc = header
+  if (data.length < desc + 8 + 16) return false
+  if (data.toString('latin1', desc + 4, desc + 8) !== 'jumd') return false
+  return data.subarray(desc + 8, desc + 24).equals(UUID_STORE)
+}
+
 export interface C2paFacts {
-  /** The credentials use the IPTC "trained algorithmic media" source type. */
+  /** IPTC source type "trainedAlgorithmicMedia": made by generative AI. */
   readonly aiGenerated: boolean
+  /** IPTC source type "compositeWithTrainedAlgorithmicMedia": edited with generative AI. */
+  readonly aiEdited: boolean
   /** The credentials record that a watermark was applied to the pixels. */
   readonly watermarkRecorded: boolean
 }
@@ -98,7 +115,8 @@ export function inspectC2paStore(data: Buffer, maxBoxes: number): C2paFacts {
 
   const text = data.toString('latin1').toLowerCase()
   return {
-    aiGenerated: text.includes('trainedalgorithmicmedia'),
+    aiGenerated: text.includes('/trainedalgorithmicmedia'),
+    aiEdited: text.includes('compositewithtrainedalgorithmicmedia'),
     watermarkRecorded: text.includes('c2pa.watermarked'),
   }
 }
