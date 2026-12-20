@@ -1,5 +1,6 @@
 import { Reject, skip } from '../core/errors'
 import type { Decision, Format, Inventory, Limits } from '../core/types'
+import { analyzeJpeg, isJpeg } from '../formats/jpeg'
 import { analyzePng, isPng } from '../formats/png'
 
 export type DetectedFormat = Format | 'unknown'
@@ -7,7 +8,7 @@ export type DetectedFormat = Format | 'unknown'
 /** Identify the format by signature, never by file extension. */
 export function detectFormat(bytes: Uint8Array): DetectedFormat {
   if (isPng(bytes)) return 'png'
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg'
+  if (isJpeg(bytes)) return 'jpeg'
   const tag = (o: number): string => Buffer.from(bytes.subarray(o, o + 4)).toString('latin1')
   if (bytes.length >= 12 && tag(0) === 'RIFF' && tag(8) === 'WEBP') return 'webp'
   return 'unknown'
@@ -20,10 +21,15 @@ export interface Analysis {
   readonly decision: Extract<Decision, { kind: 'allow' }> | Reject
 }
 
+const ANALYZERS = {
+  png: analyzePng,
+  jpeg: analyzeJpeg,
+} as const
+
 export function analyze(bytes: Buffer, limits: Limits): Analysis {
   const format = detectFormat(bytes)
-  if (format !== 'png') return { format, inventory: null, decision: skip('FORMAT_UNSUPPORTED') }
-  const result = analyzePng(bytes, limits)
+  if (format !== 'png' && format !== 'jpeg') return { format, inventory: null, decision: skip('FORMAT_UNSUPPORTED') }
+  const result = ANALYZERS[format](bytes, limits)
   if ('reject' in result) return { format, inventory: null, decision: result.reject }
   const { inventory, decision } = result
   if (decision.kind === 'allow') return { format, inventory, decision }
