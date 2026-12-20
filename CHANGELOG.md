@@ -2,6 +2,23 @@
 
 All notable changes are recorded here. The project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- PNG: every colour type (grayscale, RGB, palette, grayscale with alpha, RGBA) at every valid bit depth from 1 to 16, interlaced or not. Previously only 8-bit RGB and RGBA without interlacing were cleaned.
+- CI on Linux, Windows and macOS with Node 22 and 24, and an end-to-end smoke test of the CLI.
+- Works on Node.js 22.12 and later (previously 24 and later).
+- Images are decoded for verification in a separate process with a time limit, one at a time.
+- Copies get the original's read/write permissions once verified (previously always private).
+- A note when temporary files from an interrupted run are found, or when one could not be removed.
+- Independent integration tests with ExifTool, run in CI.
+- `npm run fixtures` and `npm run demo` scripts, Dependabot, and documentation: troubleshooting for every code, privacy, testing and one page per format.
+
+### Fixed
+
+- Pixel verification now compares the image's native samples. Before, the decoder converted to 8-bit sRGB first, which dropped the low byte of 16-bit images and applied colour profiles, so a small pixel change could go unnoticed by that check. Protected-byte verification, which runs first, was not affected.
+
 ## 0.2.0 — 2026-12-20
 
 ### Added
