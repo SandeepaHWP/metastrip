@@ -48,9 +48,18 @@ describe('C2PA store', () => {
   it('detects AI and watermark records', () => {
     expect(inspectC2paStore(P.c2paStore({ ai: true, watermark: true }), 100)).toEqual({
       aiGenerated: true,
+      aiEdited: false,
       watermarkRecorded: true,
     })
-    expect(inspectC2paStore(P.c2paStore(), 100)).toEqual({ aiGenerated: false, watermarkRecorded: false })
+    expect(inspectC2paStore(P.c2paStore(), 100)).toEqual({ aiGenerated: false, aiEdited: false, watermarkRecorded: false })
+  })
+
+  it('tells AI-edited apart from AI-generated', () => {
+    expect(inspectC2paStore(P.c2paStore({ aiEdited: true }), 100)).toEqual({
+      aiGenerated: false,
+      aiEdited: true,
+      watermarkRecorded: false,
+    })
   })
 
   it('rejects a store with trailing bytes or a wrong label', () => {
