@@ -22,6 +22,7 @@ export type Notice =
   | 'c2pa_ai_edited'
   | 'c2pa_watermark_recorded'
   | 'icc_retained'
+  | 'temp_left_behind'
 
 export type Decision =
   | { readonly kind: 'allow'; readonly actions: readonly Action[] }
