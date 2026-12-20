@@ -1,5 +1,7 @@
 # metastrip
 
+[![CI](https://github.com/SandeepaHWP/metastrip/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SandeepaHWP/metastrip/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/metastrip)](https://www.npmjs.com/package/metastrip)
+
 Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.
 
 metastrip keeps your original, verifies each copy and explains when a photo depends on metadata for its appearance.
