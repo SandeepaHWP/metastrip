@@ -2,6 +2,14 @@
 
 All notable changes are recorded here. The project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- WebP support: remove EXIF, XMP and C2PA chunks from lossy, lossless and alpha still images, clear the matching VP8X flags and rewrite the RIFF size. Keeps the colour profile and alpha.
+- Skip animated WebP, rotated images and unknown chunks.
+- Demo GIF in the README.
+
 ## 0.1.0 — 2026-12-20
 
 ### Added
