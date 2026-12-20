@@ -9,6 +9,7 @@ const NOTICES: Record<Notice, string> = {
   c2pa_ai_edited: 'The credentials say this image was edited with generative AI.',
   c2pa_watermark_recorded: 'The credentials record an invisible watermark. It is in the pixels and stays in the copy.',
   icc_retained: 'Colour profile kept. It may include descriptive text.',
+  temp_left_behind: 'The copy was published, but a temporary file (.metastrip-*.tmp) could not be removed from the output folder.',
 }
 
 export function reason(code: ReasonCode | null): string {
