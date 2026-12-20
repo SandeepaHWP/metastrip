@@ -6,7 +6,7 @@ metastrip keeps your original, verifies each copy and explains when a photo depe
 
 ![metastrip inspecting, cleaning and verifying synthetic photos](docs/demo.gif)
 
-> **Status: early release.** PNG, JPEG and WebP cleaning work for the profiles in the table below. WebP support is on the main branch and will be in the next npm release. Check the skip reasons and keep your originals.
+> **Status: early release (0.2.0).** PNG, JPEG and WebP cleaning work for the profiles in the table below. Check the skip reasons and keep your originals.
 
 ## Why
 
