@@ -27,7 +27,7 @@ Many "metadata removers" decode the image and save it again. That re-compresses 
 
 ## Install
 
-You need [Node.js](https://nodejs.org/) 24 or later.
+You need [Node.js](https://nodejs.org/) 22.12 or later.
 
 ```sh
 npm install -g metastrip
@@ -44,7 +44,7 @@ npx metastrip inspect ./photos
 
 | Format | Removes | Keeps | Skips (v1) |
 |---|---|---|---|
-| PNG | eXIf, tEXt, zTXt, iTXt, tIME, caBX (C2PA) | Image data, transparency, colour profile, density | Animated PNG, unknown private chunks |
+| PNG | eXIf, tEXt, zTXt, iTXt, tIME, caBX (C2PA) | Image data, transparency, palette, colour profile, density. Every colour type and bit depth (1–16), interlaced or not | Animated PNG, HDR colour chunks, unknown private chunks |
 | JPEG | EXIF, XMP and Extended XMP (APP1), Photoshop/IPTC (APP13), C2PA (APP11), Ducky (APP12), comments | Image data, every scan, tables, JFIF header, colour profile, Adobe colour flag | Rotated photos, colours that rely on EXIF, multi-picture files and HDR gain maps, appended data, header thumbnails, CMYK, 12-bit, arithmetic and lossless coding |
 | WebP | EXIF, XMP, C2PA | Image data, alpha, colour profile, VP8X header (only the EXIF and XMP flags and the RIFF size change) | Rotated photos, animation, unknown chunks |
 
@@ -70,6 +70,13 @@ metastrip verify ./photos/beach.jpg ./copies/beach.clean.jpg
 | 2 | Invalid usage or nothing to process |
 | 130 | Interrupted |
 
+## Documentation
+
+- [Troubleshooting](docs/troubleshooting.md): what every skip and failure code means and what to do.
+- [Privacy](docs/privacy.md): what is removed, kept and out of reach.
+- Formats: [JPEG](docs/formats/jpeg.md), [PNG](docs/formats/png.md), [WebP](docs/formats/webp.md).
+- [Architecture](docs/architecture.md) and [testing](docs/testing.md) for contributors.
+
 ## What metastrip does not do
 
 - **It does not change pixels.** Anything visible in the picture, such as faces, signs or screens, stays in the picture.
@@ -85,7 +92,7 @@ metastrip runs entirely on your computer. It makes no network requests, sends no
 
 ## Development
 
-You need Node.js 24 LTS.
+You need Node.js 22.12 or later (development uses the version in `.nvmrc`).
 
 ```sh
 nvm use        # reads .nvmrc
