@@ -167,3 +167,102 @@ export function metadataPng(width = 24, height = 16): Buffer {
     iend(),
   )
 }
+
+const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }
+const ADAM7 = [
+  [0, 0, 8, 8],
+  [4, 0, 8, 8],
+  [0, 4, 4, 8],
+  [2, 0, 4, 4],
+  [0, 2, 2, 4],
+  [1, 0, 2, 2],
+  [0, 1, 1, 2],
+] as const
+
+/** Deterministic sample value for pixel (x, y), channel c, at the given depth. */
+function sample(x: number, y: number, c: number, depth: number, colorType: number): number {
+  const max = colorType === 3 ? Math.min(256, 2 ** depth) : 2 ** depth
+  return (17 * x + 3 * y + 31 * c + x * y * 7 + (depth === 16 ? x * 257 : 0)) % max
+}
+
+/** Pack one row of samples into bytes, MSB first, with a leading filter byte 0. */
+function packRow(samples: number[], depth: number): Buffer {
+  const bytes = Math.ceil((samples.length * depth) / 8)
+  const row = Buffer.alloc(1 + bytes)
+  if (depth === 16) {
+    samples.forEach((v, i) => row.writeUInt16BE(v, 1 + i * 2))
+  } else if (depth === 8) {
+    samples.forEach((v, i) => (row[1 + i] = v))
+  } else {
+    samples.forEach((v, i) => {
+      const bit = i * depth
+      const at = 1 + (bit >> 3)
+      row[at] = (row[at] ?? 0) | (v << (8 - depth - (bit & 7)))
+    })
+  }
+  return row
+}
+
+/** Raw (unfiltered, uncompressed) image data, Adam7-ordered when interlaced. */
+function rawImage(width: number, height: number, colorType: number, depth: number, interlace: number): Buffer {
+  const channels = CHANNELS[colorType] as number
+  const rowsFor = (xs: number, ys: number, dx: number, dy: number): Buffer[] => {
+    const rows: Buffer[] = []
+    for (let y = ys; y < height; y += dy) {
+      const samples: number[] = []
+      for (let x = xs; x < width; x += dx) for (let c = 0; c < channels; c++) samples.push(sample(x, y, c, depth, colorType))
+      if (samples.length > 0) rows.push(packRow(samples, depth))
+    }
+    return rows
+  }
+  if (interlace === 0) return Buffer.concat(rowsFor(0, 0, 1, 1))
+  return Buffer.concat(ADAM7.flatMap(([xs, ys, dx, dy]) => (xs < width ? rowsFor(xs, ys, dx, dy) : [])))
+}
+
+export interface ImageOptions {
+  readonly width?: number
+  readonly height?: number
+  readonly colorType: 0 | 2 | 3 | 4 | 6
+  readonly depth: 1 | 2 | 4 | 8 | 16
+  readonly interlace?: 0 | 1
+  /** Add a tRNS chunk (palette alpha, or a transparent grey/RGB key). */
+  readonly transparency?: boolean
+  /** Extra chunks inserted before IDAT (display or metadata). */
+  readonly before?: readonly Buffer[]
+  /** Extra chunks inserted after IDAT. */
+  readonly after?: readonly Buffer[]
+}
+
+/** A valid PNG of any colour type, bit depth and interlace method. */
+export function image(options: ImageOptions): Buffer {
+  const { width = 13, height = 11, colorType, depth, interlace = 0, transparency = false } = options
+  const chunks: Buffer[] = [ihdr(width, height, depth, colorType, interlace)]
+  chunks.push(...(options.before ?? []))
+  if (colorType === 3) {
+    const entries = Math.min(256, 2 ** depth)
+    const plte = Buffer.alloc(entries * 3)
+    for (let i = 0; i < entries; i++) {
+      plte[i * 3] = (i * 37) & 0xff
+      plte[i * 3 + 1] = (i * 91) & 0xff
+      plte[i * 3 + 2] = (255 - i * 13) & 0xff
+    }
+    chunks.push(chunk('PLTE', plte))
+    if (transparency) chunks.push(chunk('tRNS', Buffer.from(Array.from({ length: entries }, (_, i) => (i * 53) & 0xff))))
+  } else if (transparency && colorType === 0) {
+    chunks.push(chunk('tRNS', Buffer.from([0, 1])))
+  } else if (transparency && colorType === 2) {
+    chunks.push(chunk('tRNS', Buffer.from([0, 1, 0, 2, 0, 3])))
+  }
+  chunks.push(chunk('IDAT', deflateSync(rawImage(width, height, colorType, depth, interlace))))
+  chunks.push(...(options.after ?? []), iend())
+  return png(...chunks)
+}
+
+/** Every valid (colour type, bit depth) pair in PNG. */
+export const VALID_PROFILES: readonly { colorType: 0 | 2 | 3 | 4 | 6; depth: 1 | 2 | 4 | 8 | 16 }[] = [
+  ...([1, 2, 4, 8, 16] as const).map((depth) => ({ colorType: 0 as const, depth })),
+  ...([8, 16] as const).map((depth) => ({ colorType: 2 as const, depth })),
+  ...([1, 2, 4, 8] as const).map((depth) => ({ colorType: 3 as const, depth })),
+  ...([8, 16] as const).map((depth) => ({ colorType: 4 as const, depth })),
+  ...([8, 16] as const).map((depth) => ({ colorType: 6 as const, depth })),
+]
