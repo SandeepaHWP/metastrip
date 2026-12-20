@@ -13,6 +13,8 @@ export interface Identity {
 export interface Snapshot {
   readonly bytes: Buffer
   readonly identity: Identity
+  /** Read and write permission bits of the source (no execute bits). */
+  readonly mode: number
 }
 
 const identityOf = (s: Identity): Identity => ({ dev: s.dev, ino: s.ino, size: s.size, mtimeMs: s.mtimeMs })
@@ -39,7 +41,7 @@ export async function readSnapshot(path: string, limits: Pick<Limits, 'maxInputB
     if (bytes.length !== before.size || !sameIdentity(identityOf(before), identityOf(after))) {
       throw fail('SOURCE_CHANGED')
     }
-    return { bytes, identity: identityOf(after) }
+    return { bytes, identity: identityOf(after), mode: after.mode & 0o666 }
   } finally {
     await handle.close()
   }
