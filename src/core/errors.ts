@@ -3,6 +3,15 @@ export const REASONS = {
   // Skips: a recognised feature that is not supported, or would change appearance.
   FORMAT_UNSUPPORTED: "This file type isn't supported yet.",
   PNG_PROFILE_UNSUPPORTED: 'Only 8-bit RGB and RGBA PNG images without interlacing are supported so far.',
+  JPEG_PROFILE_UNSUPPORTED:
+    'Only 8-bit baseline and progressive JPEG images in grayscale or colour are supported so far.',
+  UNKNOWN_SEGMENT: "The file contains a data block metastrip can't identify, so it can't promise a clean copy.",
+  THUMBNAIL_UNSUPPORTED: "The file's header includes a preview image, which isn't supported yet.",
+  MULTI_PICTURE: 'The file contains more than one picture (such as an HDR gain map or motion photo).',
+  APPENDED_DATA: 'The file has extra data after the image, such as a second picture or video.',
+  ICC_INCOMPLETE: 'The colour profile is split into pieces that are missing or out of order.',
+  COLOR_DEPENDENT: 'Removing the metadata may change the colours. Export with an embedded colour profile first.',
+  PHOTOSHOP_RESOURCE_UNSUPPORTED: 'The file contains Photoshop data, such as a clipping path, that may affect how it is used.',
   ANIMATED: "Animated images aren't supported yet.",
   HDR_UNSUPPORTED: "This image uses HDR colour information that isn't supported yet.",
   ORIENTATION_DEPENDENT: 'This photo relies on rotation or mirroring. Export an upright copy first.',
