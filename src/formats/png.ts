@@ -197,6 +197,7 @@ function inspectMetadata(buf: Buffer, chunk: Chunk, facts: Facts, notices: Set<N
       const c2pa = inspectC2paStore(data, limits.maxRecords)
       notices.add('c2pa_present')
       if (c2pa.aiGenerated) notices.add('c2pa_ai_generated')
+      if (c2pa.aiEdited) notices.add('c2pa_ai_edited')
       if (c2pa.watermarkRecorded) notices.add('c2pa_watermark_recorded')
       return ['c2pa']
     }
