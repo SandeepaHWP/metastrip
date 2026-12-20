@@ -22,7 +22,7 @@ const finish = (code: number): void => {
 const program = new Command()
   .name('metastrip')
   .description(
-    'Strip EXIF, XMP, IPTC and C2PA from JPEG and PNG files offline without re-encoding the image data.',
+    'Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.',
   )
   .version(version)
   .exitOverride()
