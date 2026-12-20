@@ -2,7 +2,6 @@
 export const REASONS = {
   // Skips: a recognised feature that is not supported, or would change appearance.
   FORMAT_UNSUPPORTED: "This file type isn't supported yet.",
-  PNG_PROFILE_UNSUPPORTED: 'Only 8-bit RGB and RGBA PNG images without interlacing are supported so far.',
   JPEG_PROFILE_UNSUPPORTED:
     'Only 8-bit baseline and progressive JPEG images in grayscale or colour are supported so far.',
   UNKNOWN_SEGMENT: "The file contains a data block metastrip can't identify, so it can't promise a clean copy.",
