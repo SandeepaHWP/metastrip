@@ -162,10 +162,11 @@ describe('PNG rejections', () => {
     expect(outcome(base(P.rawProfile('icc', Buffer.alloc(32, 1))))).toBe('skip:LEGACY_PROFILE_UNSUPPORTED')
   })
 
-  it('skips unsupported profiles', () => {
-    expect(outcome(P.png(P.ihdr(4, 4, 16, 2), ...P.idat(4, 4), P.iend()))).toBe('skip:PNG_PROFILE_UNSUPPORTED')
-    expect(outcome(P.png(P.ihdr(4, 4, 8, 2, 1), ...P.idat(4, 4), P.iend()))).toBe('skip:PNG_PROFILE_UNSUPPORTED')
-    expect(outcome(P.png(P.ihdr(4, 4, 8, 0), ...P.idat(4, 4, 1), P.iend()))).toBe('skip:PNG_PROFILE_UNSUPPORTED')
+  it('fails invalid bit depths and transparency on alpha types', () => {
+    expect(outcome(P.png(P.ihdr(4, 4, 4, 2), ...P.idat(4, 4), P.iend()))).toBe('fail:MALFORMED')
+    expect(outcome(P.png(P.ihdr(4, 4, 16, 3), ...P.idat(4, 4), P.iend()))).toBe('fail:MALFORMED')
+    expect(outcome(P.image({ colorType: 6, depth: 8, before: [P.chunk('tRNS', Buffer.from([0, 1]))] }))).toBe('fail:MALFORMED')
+    expect(outcome(P.image({ colorType: 4, depth: 8, before: [P.chunk('tRNS', Buffer.from([0, 1]))] }))).toBe('fail:MALFORMED')
   })
 
   it('skips a decompression bomb in text', () => {
