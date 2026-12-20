@@ -129,10 +129,12 @@ function jumd(uuidHex: string, label: string): Buffer {
 }
 
 /** Synthetic C2PA manifest store. Not signed: structure only. */
-export function c2paStore(options: { ai?: boolean; watermark?: boolean; label?: string } = {}): Buffer {
+export function c2paStore(options: { ai?: boolean; aiEdited?: boolean; watermark?: boolean; label?: string } = {}): Buffer {
+  const source = 'digitalSourceType http://cv.iptc.org/newscodes/digitalsourcetype/'
   const claims = [
     'c2pa.actions.v2',
-    options.ai ? 'digitalSourceType http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia' : 'c2pa.edited',
+    options.ai ? `${source}trainedAlgorithmicMedia` : 'c2pa.edited',
+    options.aiEdited ? `${source}compositeWithTrainedAlgorithmicMedia` : '',
     options.watermark ? 'c2pa.watermarked.unbound' : '',
   ].join(' ')
   const assertion = box('jumb', Buffer.concat([jumd('6A736F6E00110010800000AA00389B71', 'c2pa.assertions'), box('json', Buffer.from(claims))]))
