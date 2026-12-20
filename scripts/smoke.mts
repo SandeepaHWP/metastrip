@@ -28,6 +28,10 @@ function cli(...args: string[]) {
   return spawnSync(process.execPath, [cliPath, ...args], { encoding: 'utf8' })
 }
 
+function cliWithEnv(env: Record<string, string>, ...args: string[]) {
+  return spawnSync(process.execPath, [cliPath, ...args], { encoding: 'utf8', env: { ...process.env, ...env } })
+}
+
 const sha = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex')
 
 try {
@@ -77,6 +81,12 @@ try {
 
   const again = cli('clean', join(input, 'photo.jpg'), '--out', out, '--json')
   check('existing output is never overwritten', again.status === 1 && again.stdout.includes('OUTPUT_EXISTS'))
+
+  // A decode that runs past its time limit is killed; nothing is published.
+  const slowOut = join(work, 'slow')
+  const slow = cliWithEnv({ METASTRIP_DECODE_TIMEOUT_MS: '1' }, 'clean', join(input, 'photo.jpg'), '--out', slowOut, '--json')
+  check('timed-out decode fails the file', slow.status === 1 && slow.stdout.includes('DECODE_FAILED'), slow.stdout + slow.stderr)
+  check('timed-out decode publishes nothing', !existsSync(slowOut) || readdirSync(slowOut).length === 0)
 
   check('missing --out is a usage error (2)', cli('clean', input).status === 2)
   check('bad --jobs is a usage error (2)', cli('clean', input, '--out', out, '--jobs', '9').status === 2)
