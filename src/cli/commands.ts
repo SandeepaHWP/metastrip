@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { DEFAULT_LIMITS } from '../core/limits'
 import type { Limits } from '../core/types'
 import { collectInputs, collisionKey, outputPathFor } from '../io/inputs'
+import { findLeftoverTemps } from '../io/stage'
 import { cleanItem } from '../jobs/clean'
 import { inspectItem } from '../jobs/inspect'
 import { runOrdered } from '../jobs/queue'
@@ -69,6 +70,11 @@ export async function runClean(paths: string[], raw: unknown, env: CommandEnv): 
 
   const items = await collectInputs(paths, { recursive, exclude: outRoot })
   if (items.length === 0) throw new UsageError('no supported files found')
+
+  const leftovers = await findLeftoverTemps(outRoot)
+  if (leftovers.length > 0) {
+    diag(`Note: ${leftovers.length} temporary file(s) named .metastrip-*.tmp were left in the output folder by an interrupted run. They are incomplete copies and safe to delete.`)
+  }
 
   // Detect output names that collide by case or Unicode normalisation.
   const claimed = new Set<string>()
