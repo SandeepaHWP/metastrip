@@ -1,10 +1,12 @@
 # metastrip
 
-Strip EXIF, XMP, IPTC and C2PA from JPEG and PNG files offline without re-encoding the image data.
+Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.
 
 metastrip keeps your original, verifies each copy and explains when a photo depends on metadata for its appearance.
 
-> **Status: early release (0.1.0).** PNG and JPEG cleaning work for the profiles in the table below. WebP is not supported yet. Check the skip reasons and keep your originals.
+![metastrip inspecting, cleaning and verifying synthetic photos](docs/demo.gif)
+
+> **Status: early release.** PNG, JPEG and WebP cleaning work for the profiles in the table below. WebP support is on the main branch and will be in the next npm release. Check the skip reasons and keep your originals.
 
 ## Why
 
@@ -14,7 +16,7 @@ Many "metadata removers" decode the image and save it again. That re-compresses 
 
 ## How it works
 
-1. **Read** the file structure: JPEG segments or PNG chunks.
+1. **Read** the file structure: JPEG segments, PNG chunks or WebP RIFF chunks.
 2. **Classify** every block as image data, display information (such as a colour profile) or metadata.
 3. **Decide** whether the file can be cleaned safely. If a photo relies on metadata to look right, such as a rotation tag, metastrip skips it and explains why.
 4. **Write** a new copy without the metadata blocks, to a separate output folder.
@@ -42,9 +44,9 @@ npx metastrip inspect ./photos
 |---|---|---|---|
 | PNG | eXIf, tEXt, zTXt, iTXt, tIME, caBX (C2PA) | Image data, transparency, colour profile, density | Animated PNG, unknown private chunks |
 | JPEG | EXIF, XMP and Extended XMP (APP1), Photoshop/IPTC (APP13), C2PA (APP11), Ducky (APP12), comments | Image data, every scan, tables, JFIF header, colour profile, Adobe colour flag | Rotated photos, colours that rely on EXIF, multi-picture files and HDR gain maps, appended data, header thumbnails, CMYK, 12-bit, arithmetic and lossless coding |
-| WebP | Planned | | Not supported yet |
+| WebP | EXIF, XMP, C2PA | Image data, alpha, colour profile, VP8X header (only the EXIF and XMP flags and the RIFF size change) | Rotated photos, animation, unknown chunks |
 
-PNG and JPEG work now. WebP comes next, then a desktop app.
+PNG, JPEG and WebP work now. A desktop app comes next.
 
 ## Usage
 
