@@ -3,10 +3,12 @@ import type { Limits } from '../core/types'
 import { decodeRaw, sameDecode, type Decoded } from './decode'
 import { auditCleanJpeg, expectedCleanJpeg } from './jpeg-audit'
 import { auditCleanPng, expectedCleanPng } from './png-audit'
+import { auditCleanWebp, expectedCleanWebp } from './webp-audit'
 
 const AUDITS: Record<string, { audit: (b: Buffer) => void; expected: (b: Buffer) => Buffer }> = {
   png: { audit: auditCleanPng, expected: expectedCleanPng },
   jpeg: { audit: auditCleanJpeg, expected: expectedCleanJpeg },
+  webp: { audit: auditCleanWebp, expected: expectedCleanWebp },
 }
 
 /**
