@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_LIMITS } from '../../src/core/limits'
 import { collectInputs, outputPathFor } from '../../src/io/inputs'
+import { findLeftoverTemps } from '../../src/io/stage'
 import { cleanItem } from '../../src/jobs/clean'
 import { inspectItem } from '../../src/jobs/inspect'
 import { verifyPair } from '../../src/jobs/verify'
@@ -134,6 +135,29 @@ describe('clean on disk', () => {
     await writeFile(join(dir, 'fake.png'), Buffer.from('GIF89a\x01\0\x01\0', 'latin1'))
     const [r] = await clean([join(dir, 'fake.png')])
     expect(r).toMatchObject({ status: 'skipped', code: 'FORMAT_UNSUPPORTED', format: 'unknown' })
+  })
+})
+
+describe('output files', () => {
+  // POSIX permission bits do not apply on Windows.
+  it.skipIf(process.platform === 'win32')('copies get the original read/write permissions', async () => {
+    const shared = join(dir, 'shared.png')
+    const secret = join(dir, 'secret.png')
+    await writeFile(shared, P.metadataPng())
+    await writeFile(secret, P.metadataPng())
+    await chmod(shared, 0o644)
+    await chmod(secret, 0o600)
+    await clean([shared, secret])
+    expect((await stat(join(out, 'shared.clean.png'))).mode & 0o777).toBe(0o644)
+    expect((await stat(join(out, 'secret.clean.png'))).mode & 0o777).toBe(0o600)
+  })
+
+  it('finds temporary files left by an interrupted run', async () => {
+    await mkdir(join(out, 'sub'), { recursive: true })
+    await writeFile(join(out, 'sub', '.metastrip-0123456789abcdef.tmp'), 'partial')
+    await writeFile(join(out, 'keep.clean.png'), 'x')
+    const found = await findLeftoverTemps(out)
+    expect(found.map((f) => f.split(/[\\/]/).pop())).toEqual(['.metastrip-0123456789abcdef.tmp'])
   })
 })
 
