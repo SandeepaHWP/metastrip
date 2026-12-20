@@ -1,7 +1,7 @@
 {
   "name": "metastrip",
   "version": "0.1.0",
-  "description": "Strip EXIF, XMP, IPTC and C2PA from JPEG and PNG files offline without re-encoding the image data.",
+  "description": "Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tests/tsconfig.json",
     "build": "node -e \"require(\\\"fs\\\").rmSync(\\\"dist\\\",{recursive:true,force:true})\" && tsc -p tsconfig.json",
