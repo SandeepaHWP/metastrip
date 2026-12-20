@@ -1,20 +1,20 @@
 {
   "name": "metastrip",
   "version": "0.1.0",
-  "description": "Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-encoding the image data.",
-  "main": "dist/desktop/main.js",
+  "description": "Strip EXIF, XMP, IPTC and C2PA from JPEG and PNG files offline without re-encoding the image data.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tests/tsconfig.json",
     "build": "node -e \"require(\\\"fs\\\").rmSync(\\\"dist\\\",{recursive:true,force:true})\" && tsc -p tsconfig.json",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.mts --passWithNoTests",
-    "cli": "node dist/cli/index.js"
+    "cli": "node dist/cli/index.js",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SandeepaHWP/metastrip.git"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/SandeepaHWP/metastrip/issues"
@@ -24,9 +24,8 @@
     "metastrip": "dist/cli/index.js"
   },
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=24"
   },
-  "private": true,
   "dependencies": {
     "commander": "15.1.0",
     "saxes": "6.0.0",
@@ -39,5 +38,23 @@
     "fast-check": "5.0.1",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
-  }
+  },
+  "author": "Prabahshana Sandeepa",
+  "files": [
+    "dist/**/*.js",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "exif",
+    "xmp",
+    "iptc",
+    "c2pa",
+    "metadata",
+    "privacy",
+    "jpeg",
+    "png",
+    "strip",
+    "cli",
+    "offline"
+  ]
 }
