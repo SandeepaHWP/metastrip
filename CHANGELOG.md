@@ -6,6 +6,9 @@ All notable changes are recorded here. The project follows [Semantic Versioning]
 
 ### Added
 
+- JPEG support: remove EXIF, XMP and Extended XMP, metadata-only Photoshop/IPTC blocks, split C2PA (APP11), Ducky and comments from 8-bit baseline and progressive JPEGs, walking every scan. Keeps JFIF, the colour profile and the Adobe colour flag.
+- Skip JPEGs that depend on rotation, rely on EXIF for colour, hold more than one picture or HDR gain map, have appended data, header thumbnails or unknown segments.
+- Separate notices for images made with generative AI and images edited with it.
 - PNG support: remove eXIf, tEXt, zTXt, iTXt, tIME and caBX (C2PA) from 8-bit RGB and RGBA images without re-encoding.
 - Skip images that depend on rotation (EXIF, XMP or legacy profiles), animation, HDR colour chunks or unknown chunks.
 - Independent verification of every copy: structure, protected bytes and decoded pixels.
