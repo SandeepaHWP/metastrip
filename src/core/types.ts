@@ -19,6 +19,7 @@ export type Family = 'exif' | 'xmp' | 'iptc' | 'c2pa' | 'text' | 'timestamp'
 export type Notice =
   | 'c2pa_present'
   | 'c2pa_ai_generated'
+  | 'c2pa_ai_edited'
   | 'c2pa_watermark_recorded'
   | 'icc_retained'
 
