@@ -6,10 +6,12 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tests/tsconfig.json",
     "build": "node -e \"require(\\\"fs\\\").rmSync(\\\"dist\\\",{recursive:true,force:true})\" && tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:integration": "vitest run --config vitest.integration.config.mts --passWithNoTests",
+    "test:integration": "vitest run --config vitest.integration.config.mts",
     "cli": "node dist/cli/index.js",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
-    "smoke": "node scripts/smoke.mts"
+    "smoke": "node scripts/smoke.mts",
+    "fixtures": "node scripts/fixtures.mts",
+    "demo": "node scripts/demo/run.mts"
   },
   "repository": {
     "type": "git",
@@ -25,7 +27,7 @@
     "metastrip": "dist/cli/index.js"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=22.12"
   },
   "dependencies": {
     "commander": "15.1.0",
