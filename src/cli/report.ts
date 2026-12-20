@@ -6,6 +6,7 @@ import type { CleanResult, InspectResult, VerifyResult } from '../jobs/results'
 const NOTICES: Record<Notice, string> = {
   c2pa_present: 'Has Content Credentials (C2PA). The copy will not have them; the original keeps them.',
   c2pa_ai_generated: 'The credentials say this image was made with generative AI.',
+  c2pa_ai_edited: 'The credentials say this image was edited with generative AI.',
   c2pa_watermark_recorded: 'The credentials record an invisible watermark. It is in the pixels and stays in the copy.',
   icc_retained: 'Colour profile kept. It may include descriptive text.',
 }
