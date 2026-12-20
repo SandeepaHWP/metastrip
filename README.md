@@ -4,7 +4,7 @@ Strip EXIF, XMP, IPTC and C2PA from JPEG, PNG and WebP files offline without re-
 
 metastrip keeps your original, verifies each copy and explains when a photo depends on metadata for its appearance.
 
-> **Status: early development.** PNG cleaning works for 8-bit RGB and RGBA images without interlacing. JPEG and WebP are not supported yet, and there is no release. Do not rely on metastrip to protect your privacy until a release says the relevant format is supported and verified.
+> **Status: early development.** PNG and JPEG cleaning work for the profiles in the table below. WebP is not supported yet, and there is no release. Do not rely on metastrip to protect your privacy until a release says the relevant format is supported and verified.
 
 ## Why
 
@@ -26,10 +26,10 @@ Many "metadata removers" decode the image and save it again. That re-compresses 
 | Format | Removes | Keeps | Skips (v1) |
 |---|---|---|---|
 | PNG | eXIf, tEXt, zTXt, iTXt, tIME, caBX (C2PA) | Image data, transparency, colour profile, density | Animated PNG, unknown private chunks |
-| JPEG | EXIF and XMP (APP1), IPTC (APP13), C2PA (APP11), comments | Image data, tables, colour profile, Adobe colour flag | Rotated photos, multi-picture and HDR gain maps, CMYK |
+| JPEG | EXIF, XMP and Extended XMP (APP1), Photoshop/IPTC (APP13), C2PA (APP11), Ducky (APP12), comments | Image data, every scan, tables, JFIF header, colour profile, Adobe colour flag | Rotated photos, colours that rely on EXIF, multi-picture files and HDR gain maps, appended data, header thumbnails, CMYK, 12-bit, arithmetic and lossless coding |
 | WebP | EXIF, XMP, C2PA | Image data, alpha, colour profile | Animated WebP, unknown chunks |
 
-PNG works now. JPEG and WebP come next, then a desktop app.
+PNG and JPEG work now. WebP comes next, then a desktop app.
 
 ## Usage
 
