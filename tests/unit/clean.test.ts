@@ -101,7 +101,8 @@ describe('clean on disk', () => {
     expect(await readdir(out)).toEqual(['c-good.clean.png'])
   })
 
-  it('skips symlinks', async () => {
+  // Creating symlinks on Windows needs extra privileges.
+  it.skipIf(process.platform === 'win32')('skips symlinks', async () => {
     const real = join(dir, 'real.png')
     await writeFile(real, P.metadataPng())
     await symlink(real, join(dir, 'link.png'))
