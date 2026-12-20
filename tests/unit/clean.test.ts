@@ -130,9 +130,9 @@ describe('clean on disk', () => {
   })
 
   it('reports unsupported formats by signature', async () => {
-    await writeFile(join(dir, 'fake.png'), Buffer.from('RIFF\x04\0\0\0WEBP', 'latin1'))
+    await writeFile(join(dir, 'fake.png'), Buffer.from('GIF89a\x01\0\x01\0', 'latin1'))
     const [r] = await clean([join(dir, 'fake.png')])
-    expect(r).toMatchObject({ status: 'skipped', code: 'FORMAT_UNSUPPORTED', format: 'webp' })
+    expect(r).toMatchObject({ status: 'skipped', code: 'FORMAT_UNSUPPORTED', format: 'unknown' })
   })
 })
 
