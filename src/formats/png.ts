@@ -37,7 +37,6 @@ interface Chunk {
 }
 
 interface Facts {
-  supportedProfile: boolean
   animated: boolean
   hdr: boolean
   unknown: boolean
@@ -215,7 +214,6 @@ function roleOf(type: string): RecordRole | null {
 }
 
 function decide(facts: Facts): ReasonCode | null {
-  if (!facts.supportedProfile) return 'PNG_PROFILE_UNSUPPORTED'
   if (facts.animated) return 'ANIMATED'
   if (facts.hdr) return 'HDR_UNSUPPORTED'
   if (facts.unknown) return 'UNKNOWN_CHUNK'
@@ -256,6 +254,8 @@ export function analyzePng(buf: Buffer, limits: Limits): PngAnalysis | { readonl
     if (width === 0 || height === 0 || width > MAX_CHUNK_LENGTH || height > MAX_CHUNK_LENGTH) throw fail('MALFORMED')
     if (!VALID_DEPTHS[colorType]?.includes(depth)) throw fail('MALFORMED')
     if (compression !== 0 || filter !== 0 || interlace > 1) throw fail('MALFORMED')
+    // Transparency is only defined for types without an alpha channel.
+    if ((colorType === 4 || colorType === 6) && chunks.some((c) => c.type === 'tRNS')) throw fail('MALFORMED')
     if (width * height > limits.maxMegapixels * 1_000_000) throw skip('TOO_LARGE')
 
     const seen = new Set<string>()
@@ -280,7 +280,6 @@ export function analyzePng(buf: Buffer, limits: Limits): PngAnalysis | { readonl
 
     // Classify every record and inspect metadata before deciding.
     const facts: Facts = {
-      supportedProfile: depth === 8 && (colorType === 2 || colorType === 6) && interlace === 0,
       animated: false,
       hdr: false,
       unknown: false,
