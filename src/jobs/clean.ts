@@ -6,7 +6,7 @@ import type { Limits } from '../core/types'
 import type { InputItem } from '../io/inputs'
 import { publishNoReplace } from '../io/publish'
 import { assertUnchanged, readSnapshot } from '../io/snapshot'
-import { readStaged, removeTemp, stageBytes } from '../io/stage'
+import { readStaged, removeTemp, setFinalMode, stageBytes } from '../io/stage'
 import { verifyCopy } from '../verify/verify'
 import { analyze, type Analysis } from './analyze'
 import { SCHEMA, type CleanResult } from './results'
@@ -75,22 +75,27 @@ export async function cleanItem(item: InputItem, ctx: CleanContext): Promise<Cle
     }
 
     const temp = await stageBytes(dir, output)
+    let tempRemoved: boolean
     try {
       const staged = await readStaged(temp)
       if (!staged.equals(output)) throw fail('VERIFY_FAILED')
       await verifyCopy(analysis.format, snap.bytes, staged, ctx.limits)
       await assertUnchanged(item.path, snap.identity)
       if (ctx.signal.aborted) throw fail('CANCELLED')
+      // The copy gets the original's read/write permissions only once verified.
+      await setFinalMode(temp, snap.mode)
       await publishNoReplace(temp, ctx.outputPath)
     } finally {
-      await removeTemp(temp)
+      tempRemoved = await removeTemp(temp)
     }
 
+    const notices = analysis.inventory?.notices ?? []
     return result({
       status: changed ? 'verified' : 'unchanged',
       output: ctx.outputPath,
       published: true,
       removed: changed ? removed : 0,
+      notices: tempRemoved ? notices : [...notices, 'temp_left_behind'],
     })
   } catch (err) {
     if (err instanceof Reject) return rejected(err)
